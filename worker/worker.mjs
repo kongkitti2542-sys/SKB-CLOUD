@@ -1,3 +1,4 @@
+import { diagnosticReport, doctorPage } from './diagnostics.mjs';
 import { trustedClients, trustedClaim } from './clients.mjs';
 import { setupPage } from './setup.mjs';
 // SKB Cloudflare V2 — independent, fail-closed OAuth resource; no credentials in code.
@@ -88,6 +89,12 @@ const rpcError=(id,code,message)=>json({jsonrpc:'2.0',id,error:{code,message}});
 export default {async fetch(req,e){
  const u=new URL(req.url);
  if(u.pathname==='/setup')return req.method==='GET'?setupPage():new Response(null,{status:405,headers:{Allow:'GET'}});
+ if(u.pathname==='/doctor')return req.method==='GET'?doctorPage():new Response(null,{status:405,headers:{Allow:'GET'}});
+ if(u.pathname==='/diagnostics'){
+ if(req.method!=='GET')return new Response(null,{status:405,headers:{Allow:'GET'}});
+ const identity=await authenticate(req,e);if(!identity)return json({error:'unauthorized'},401,{'www-authenticate':'Bearer'});
+ return json(await diagnosticReport(e.DB));
+ }
  const resource=e.RESOURCE_URL;
  if(u.pathname==='/health'&&req.method==='GET')return json({service:'Shared Knowledge Bridge V2',version:RELEASE,auth_configured:configReady(e)});
  if((u.pathname==='/.well-known/oauth-protected-resource/mcp'||u.pathname==='/.well-known/oauth-protected-resource')&&req.method==='GET')return json({resource,authorization_servers:[e.AUTH_ISSUER],scopes_supported:['skb:read','skb:write'],bearer_methods_supported:['header']});
