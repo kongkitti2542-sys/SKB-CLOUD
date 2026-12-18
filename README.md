@@ -33,6 +33,10 @@ See https://developers.cloudflare.com/workers/platform/deploy-buttons/.
 
 Open `/setup` on your newly provisioned Worker. Enter its HTTPS origin, OAuth issuer (including trailing slash), client ID and owner subject. The browser generates configuration with authentication disabled and the exact MCP endpoint. Copy the values into your own Cloudflare Worker settings. The wizard does not save data, call APIs, verify OAuth connectivity, or enable writes. Never enter a client secret or API key. Live browser and Cloudflare qualification remain pending.
 
+## Health and diagnostics (development preview)
+
+Open /doctor for an on-demand browser check of the existing /health endpoint. For detailed diagnostics, an existing OAuth client with skb:read may request GET /diagnostics. No token entry in the browser, polling, knowledge-content retrieval or mutation is performed. The report checks D1 connectivity, expected schema object names and column availability, and write-control state; it does not verify trigger definitions or certify live enrollment. Missing or failed checks remain unknown. Review DB binding and initial migration in your own dashboard if needed.
+
 ## Getting started
 
 Prerequisites: Node.js 24+, access to a Cloudflare account, Wrangler CLI and your own OAuth authorization server capable of issuing RS256 access tokens.
