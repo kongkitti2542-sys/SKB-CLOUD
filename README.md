@@ -29,6 +29,10 @@ Choose a new Worker and a new empty D1 database in your own account. Never reuse
 
 See https://developers.cloudflare.com/workers/platform/deploy-buttons/.
 
+## First-time setup wizard (development preview)
+
+Open `/setup` on your newly provisioned Worker. Enter its HTTPS origin, OAuth issuer (including trailing slash), client ID and owner subject. The browser generates configuration with authentication disabled and the exact MCP endpoint. Copy the values into your own Cloudflare Worker settings. The wizard does not save data, call APIs, verify OAuth connectivity, or enable writes. Never enter a client secret or API key. Live browser and Cloudflare qualification remain pending.
+
 ## Getting started
 
 Prerequisites: Node.js 24+, access to a Cloudflare account, Wrangler CLI and your own OAuth authorization server capable of issuing RS256 access tokens.
