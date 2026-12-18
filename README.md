@@ -79,6 +79,8 @@ To prepare a new hosted instance, provision the D1 schema and OAuth settings sep
 
 ### 4. Connect an MCP client
 
+See the [OAuth provider compatibility and connection guide](docs/oauth-mcp.md). The setup wizard generates connection instructions for a predefined client; live enrollment is not yet qualified.
+
 Register your new MCP endpoint with your client and complete OAuth enrollment. The example manifests contain placeholders, not a working ChatGPT app registration. Create your own app in your account if required.
 
 The backend exposes `GET /health`, OAuth protected resource metadata, and `POST /mcp`. The four MCP tools are `search_knowledge`, `recent_knowledge`, `remember_knowledge`, and `update_knowledge`.
