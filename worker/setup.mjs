@@ -23,7 +23,7 @@ export function setupPage(){
  form.addEventListener('input',()=>{out.value='';status.textContent='';copy.disabled=true});
  form.addEventListener('submit',e=>{e.preventDefault();out.value='';copy.disabled=true;try{
  const config=buildSetup(Object.fromEntries(new FormData(form)));
- out.value=JSON.stringify({worker_variables:config,connection:buildConnection(config)},null,2);copy.disabled=false;status.textContent='Format valid. OAuth and live connectivity are not verified.';
+ out.value=JSON.stringify({worker_variables:config,connection:buildConnection(config),connections_by_client:trustedClients(config).map(id=>buildConnection(config,id))},null,2);copy.disabled=false;status.textContent='Format valid. OAuth and live connectivity are not verified.';
  }catch(err){status.textContent=err.message}});
  copy.addEventListener('click',async()=>{try{await navigator.clipboard.writeText(out.value);status.textContent='Copied configuration.'}catch{out.focus();out.select();status.textContent='Select and copy manually.'}});
  `;
