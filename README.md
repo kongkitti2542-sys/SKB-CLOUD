@@ -21,6 +21,14 @@ An open-source, self-hostable shared knowledge and mission evidence backend for 
 | `examples/chatgpt/` | Placeholder connector manifests |
 | `test/` | Synthetic database, OAuth and MCP regression tests |
 
+## Browser deployment (development preview)
+
+Cloudflare supports automatic provisioning of a new Worker and D1 from a public repository. The deployment button will be enabled after release qualification on the stable branch.
+
+Choose a new Worker and a new empty D1 database in your own account. Never reuse an existing database. The deploy script applies the initial migration using binding DB before deploying. Keep AUTH_ENABLED=false until your own OAuth issuer, client, owner and exact MCP URL are configured. Writes remain frozen until explicitly enabled. No API key is collected by SKB-CLOUD. Live provisioning and OAuth enrollment are not yet qualified.
+
+See https://developers.cloudflare.com/workers/platform/deploy-buttons/.
+
 ## Getting started
 
 Prerequisites: Node.js 24+, access to a Cloudflare account, Wrangler CLI and your own OAuth authorization server capable of issuing RS256 access tokens.
@@ -63,7 +71,7 @@ The SQL file is a schema snapshot, not a migration for an existing database. No 
 npx wrangler d1 execute DB --local --command="INSERT INTO write_control(id,enabled) VALUES (1,1)"
 ```
 
-To prepare a new hosted instance, provision the D1 schema and OAuth settings separately using your own account and review them before deployment. No automated production deployment is included.
+To prepare a new hosted instance, provision the D1 schema and OAuth settings separately using your own account and review them before deployment. The deployment template is only for new isolated installations.
 
 ### 4. Connect an MCP client
 
