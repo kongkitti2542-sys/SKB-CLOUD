@@ -55,3 +55,13 @@ test('malformed allowlists fail closed without JWKS lookup',async()=>{
  assert.equal((await (await worker.fetch(new Request('https://resource.example/health'),e)).json()).auth_configured,false);
  }
 });
+
+test('authenticated read-only diagnostics route returns sanitized report',async()=>{
+ const original=globalThis.fetch;globalThis.fetch=fetcher;
+ try{
+ const req=await request({scope:'skb:read'});
+ const r=await worker.fetch(new Request('https://resource.example/diagnostics',{headers:req.headers}),{...env,DB:{prepare(){throw Error('private detail')}}});
+ assert.equal(r.status,200);assert.equal(r.headers.get('cache-control'),'no-store');
+ const report=await r.json();assert.equal(report.oauth,'request_verified');assert.equal(report.database,'unavailable');assert.doesNotMatch(JSON.stringify(report),/private detail|issuer.example|client_id/);
+ }finally{globalThis.fetch=original}
+});
