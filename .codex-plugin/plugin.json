@@ -1,0 +1,18 @@
+{
+  "apps": "./.app.json",
+  "author": {
+    "name": "App developer"
+  },
+  "description": "SKB Cloudflare V2",
+  "interface": {
+    "capabilities": [],
+    "category": "Other",
+    "defaultPrompt": null,
+    "developerName": "App developer",
+    "displayName": "SKB Cloudflare V2",
+    "longDescription": "SKB Cloudflare V2",
+    "shortDescription": "SKB Cloudflare V2"
+  },
+  "name": "dev-6b22bd9c838481919ba791f2396df57e",
+  "version": "1.0.0"
+}

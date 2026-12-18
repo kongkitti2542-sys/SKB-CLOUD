@@ -1,0 +1,16 @@
+name = "skb-cloud-example"
+main = "worker/worker.mjs"
+compatibility_date = "2026-12-16"
+
+# Example only. Do not use to overwrite the production Worker.
+[vars]
+AUTH_ENABLED = "false"
+AUTH_ISSUER = ""
+AUTH_CLIENT_ID = ""
+AUTH_OWNER_SUB = ""
+RESOURCE_URL = ""
+
+[[d1_databases]]
+binding = "DB"
+database_name = "replace-with-isolated-db-name"
+database_id = "00000000-0000-0000-0000-000000000000"
