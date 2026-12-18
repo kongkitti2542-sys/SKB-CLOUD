@@ -1,0 +1,14 @@
+{
+  "apps": "./.app.json",
+  "author": {
+    "name": "Your organization"
+  },
+  "description": "Independent SKB Cloudflare V2 connector",
+  "interface": {
+    "displayName": "SKB Cloudflare V2 (self-hosted)",
+    "category": "Other",
+    "capabilities": []
+  },
+  "name": "your-app-name",
+  "version": "1.0.0"
+}

@@ -1,25 +1,84 @@
 # SKB Cloudflare V2
 
-Private source snapshot captured 2026-12-18 from the existing SKB Cloudflare V2 deployment and selected ChatGPT plugin.
+An open-source, self-hostable shared knowledge and mission evidence backend for AI assistants, built on Cloudflare Workers, D1 and the Model Context Protocol (MCP).
 
-- Worker backend: `shared-knowledge-bridge-v2-cloudflare`, version 2.0.6.
-- ChatGPT app-backed plugin: version 1.0.0.
-- Worker source: `worker/worker.mjs` (deployed module, unchanged).
-- Plugin manifests: `.app.json` and `.codex-plugin/plugin.json` (exported from the selected plugin's current release; references the existing app, not a self-contained app definition).
-- Database DDL: `db/schema.sql` (schema only, including write-freeze and no-delete triggers; no rows, production identifiers, or migration ledger).
-- Configuration: `wrangler.example.toml` (placeholder values only; auth disabled by default to fail closed).
+**Version:** 2.0.6 · **License:** GNU AGPL-3.0-only · **Status:** beta
 
-## MCP tools
+## Features
 
-- `search_knowledge`: owner-scoped search.
-- `recent_knowledge`: owner-scoped recent entries.
-- `remember_knowledge`: idempotency-key protected creation.
-- `update_knowledge`: optimistic version checks.
+- Owner-scoped knowledge retrieval and recent entries
+- Idempotent creation and optimistic concurrency for updates
+- OAuth bearer-token validation (RS256/JWKS, audience, client, owner, expiry and scopes)
+- D1 write freeze and no-delete guards
 
-The backend validates RS256 bearer tokens against issuer JWKS and checks resource audience, owner subject, client binding, expiry, and scopes. Production credentials, OAuth settings, database content, and bindings values are deliberately excluded.
+## Repository
 
-## Development
+| Path | Purpose |
+| --- | --- |
+| `worker/worker.mjs` | Worker module exported from the deployed 2.0.6 backend |
+| `db/schema.sql` | Schema-only D1 snapshot (no data or migration ledger) |
+| `wrangler.example.toml` | Isolated deployment template |
+| `examples/chatgpt/` | Placeholder connector manifests |
+| `test/worker.test.mjs` | Synthetic local regression tests |
 
-Use an isolated Cloudflare Worker and a new empty D1 database. Copy the example configuration to a local ignored `wrangler.toml` and configure it for the isolated environment. The DDL is a schema snapshot, not a production migration; do not apply it to an existing database. A new database has no write-control row and rejects writes by default. Enabling writes requires a separate explicit administrative action.
+## Getting started
 
-This repository import does not deploy or replace the existing Worker, change the plugin, or modify the live D1 database. It is not an export of the hosted app's private OAuth configuration or original pre-bundle source history.
+Prerequisites: Node.js 24+, access to a Cloudflare account, Wrangler CLI and your own OAuth authorization server capable of issuing RS256 access tokens.
+
+### 1. Local tests
+
+```sh
+git clone https://github.com/kongkitti2542-sys/SKB-CLOUD.git
+cd SKB-CLOUD
+npm run check
+npm test
+```
+
+The tests use an in-memory SQLite adapter and never connect to production.
+
+### 2. Configure an isolated instance
+
+Copy `wrangler.example.toml` to `wrangler.toml` (ignored by Git). Create your own D1 database, then set its name and ID in the local config under binding `DB`. Choose a unique Worker name. Use your own OAuth issuer and client, owner subject and exact MCP resource URL. Set:
+
+- `AUTH_ENABLED` — initially `false`; enable only after your OAuth setup is ready.
+- `AUTH_ISSUER` — issuer base URL, including its expected trailing slash.
+- `AUTH_CLIENT_ID` — authorized OAuth client ID.
+- `AUTH_OWNER_SUB` — authorized owner subject.
+- `RESOURCE_URL` — exact HTTPS resource URL ending in `/mcp`.
+
+The OAuth provider must issue the intended resource audience, client claim (`azp` or `client_id`), expiry and `skb:read` / `skb:write` scopes. Never reuse a production instance for these steps.
+
+### 3. Initialize only a new empty database
+
+With your own isolated config and Wrangler installed:
+
+```sh
+npx wrangler d1 execute DB --local --file=db/schema.sql
+npx wrangler dev
+```
+
+The SQL file is a schema snapshot, not a migration for an existing database. No write-control row is seeded, so writes are frozen by default. If you explicitly intend to enable writes in your isolated local database:
+
+```sh
+npx wrangler d1 execute DB --local --command="INSERT INTO write_control(id,enabled) VALUES (1,1)"
+```
+
+To prepare a new hosted instance, provision the D1 schema and OAuth settings separately using your own account and review them before deployment. No automated production deployment is included.
+
+### 4. Connect an MCP client
+
+Register your new MCP endpoint with your client and complete OAuth enrollment. The example manifests contain placeholders, not a working ChatGPT app registration. Create your own app in your account if required.
+
+The backend exposes `GET /health`, OAuth protected resource metadata, and `POST /mcp`. The four MCP tools are `search_knowledge`, `recent_knowledge`, `remember_knowledge`, and `update_knowledge`.
+
+## Scope and limitations
+
+The initial source was captured from a deployed Worker, not the full original development history. The example configuration is deliberately distinct from production. The local tests cover selected security and data invariants but do not qualify live Cloudflare D1/Workerd, OAuth enrollment, or ChatGPT integration. SKB-Pro and SKB-Pro Pilot are separate products and their source is not part of this repository.
+
+## Contributing and security
+
+See [CONTRIBUTING.md](CONTRIBUTING.md) and [SECURITY.md](SECURITY.md).
+
+## License
+
+[GNU Affero General Public License v3.0 only (AGPL-3.0-only)](LICENSE).

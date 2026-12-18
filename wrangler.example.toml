@@ -8,7 +8,7 @@ AUTH_ENABLED = "false"
 AUTH_ISSUER = ""
 AUTH_CLIENT_ID = ""
 AUTH_OWNER_SUB = ""
-RESOURCE_URL = ""
+RESOURCE_URL = "https://example.invalid/mcp"
 
 [[d1_databases]]
 binding = "DB"

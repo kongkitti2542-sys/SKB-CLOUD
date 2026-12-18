@@ -1,0 +1,14 @@
+{
+  "name": "skb-cloud",
+  "version": "2.0.6",
+  "private": true,
+  "type": "module",
+  "license": "AGPL-3.0-only",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "test": "node --test",
+    "check": "node --check worker/worker.mjs"
+  }
+}

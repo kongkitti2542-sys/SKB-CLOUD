@@ -12,3 +12,6 @@ wrangler.jsonc
 *.db
 *.pem
 *.key
+coverage/
+*.sqlite-wal
+*.sqlite-shm
