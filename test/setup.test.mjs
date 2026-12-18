@@ -11,8 +11,7 @@ test('wizard rejects malformed configuration',()=>{
 });
 test('setup GET is isolated and does not access environment',async()=>{
  const env=new Proxy({}, {get(){throw Error('unexpected environment access')}});
- // RESOURCE_URL is read by the existing router before dispatch.
- const response=await worker.fetch(new Request('https://demo.workers.dev/setup'),{RESOURCE_URL:'https://demo.workers.dev/mcp'});
+ const response=await worker.fetch(new Request('https://demo.workers.dev/setup'),env);
  assert.equal(response.status,200);
  assert.match(response.headers.get('content-security-policy'),/connect-src 'none'/);
  assert.match(response.headers.get('content-security-policy'),/form-action 'none'/);
