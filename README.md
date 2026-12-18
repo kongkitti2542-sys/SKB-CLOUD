@@ -101,3 +101,7 @@ See [CONTRIBUTING.md](CONTRIBUTING.md) and [SECURITY.md](SECURITY.md).
 ## License
 
 [GNU Affero General Public License v3.0 only (AGPL-3.0-only)](LICENSE).
+
+## Updating an existing instance (development preview)
+
+Use [/update](/update) on your own Worker and the [safe update and rollback guide](docs/update.md). The fresh-install deploy command is not an update command. Preserve the existing Worker, D1 binding, OAuth configuration and write-control state. The checklist is advisory and does not deploy or verify live account state.
