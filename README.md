@@ -54,7 +54,8 @@ Copy `wrangler.example.toml` to `wrangler.toml` (ignored by Git). Create your ow
 
 - `AUTH_ENABLED` — initially `false`; enable only after your OAuth setup is ready.
 - `AUTH_ISSUER` — issuer base URL, including its expected trailing slash.
-- `AUTH_CLIENT_ID` — authorized OAuth client ID.
+- `AUTH_CLIENT_ID` — legacy or primary authorized OAuth client ID.
+- `AUTH_CLIENT_IDS` — optional JSON array of exact trusted client IDs (1–32); must include the primary ID if configured. Omit for legacy mode. Invalid lists fail closed.
 - `AUTH_OWNER_SUB` — authorized owner subject.
 - `RESOURCE_URL` — exact HTTPS resource URL ending in `/mcp`.
 
@@ -79,7 +80,7 @@ To prepare a new hosted instance, provision the D1 schema and OAuth settings sep
 
 ### 4. Connect an MCP client
 
-See the [OAuth provider compatibility and connection guide](docs/oauth-mcp.md). The setup wizard generates connection instructions for a predefined client; live enrollment is not yet qualified.
+See the [OAuth provider compatibility and connection guide](docs/oauth-mcp.md). The setup wizard generates connection instructions for each explicitly trusted client; live enrollment is not yet qualified.
 
 Register your new MCP endpoint with your client and complete OAuth enrollment. The example manifests contain placeholders, not a working ChatGPT app registration. Create your own app in your account if required.
 
