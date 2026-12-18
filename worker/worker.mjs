@@ -1,3 +1,4 @@
+import { releaseManifest, updatePage } from './update.mjs';
 import { diagnosticReport, doctorPage } from './diagnostics.mjs';
 import { trustedClients, trustedClaim } from './clients.mjs';
 import { setupPage } from './setup.mjs';
@@ -94,6 +95,10 @@ export default {async fetch(req,e){
  if(req.method!=='GET')return new Response(null,{status:405,headers:{Allow:'GET'}});
  const identity=await authenticate(req,e);if(!identity)return json({error:'unauthorized'},401,{'www-authenticate':'Bearer'});
  return json(await diagnosticReport(e.DB));
+ }
+ if(u.pathname==='/update'||u.pathname==='/release'){
+ if(req.method!=='GET')return new Response(null,{status:405,headers:{Allow:'GET'}});
+ return u.pathname==='/update'?updatePage():json(releaseManifest);
  }
  const resource=e.RESOURCE_URL;
  if(u.pathname==='/health'&&req.method==='GET')return json({service:'Shared Knowledge Bridge V2',version:RELEASE,auth_configured:configReady(e)});
