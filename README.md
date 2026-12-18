@@ -2,7 +2,7 @@
 
 An open-source, self-hostable shared knowledge and mission evidence backend for AI assistants, built on Cloudflare Workers, D1 and the Model Context Protocol (MCP).
 
-**Version:** 2.0.6 · **License:** GNU AGPL-3.0-only · **Status:** beta
+**Source release:** 2.1.0-beta.1 · **Runtime protocol/backend version:** 2.0.6 · **License:** GNU AGPL-3.0-only · **Status:** beta
 
 ## Features
 
@@ -19,7 +19,7 @@ An open-source, self-hostable shared knowledge and mission evidence backend for 
 | `db/schema.sql` | Schema-only D1 snapshot (no data or migration ledger) |
 | `wrangler.example.toml` | Isolated deployment template |
 | `examples/chatgpt/` | Placeholder connector manifests |
-| `test/worker.test.mjs` | Synthetic local regression tests |
+| `test/` | Synthetic database, OAuth and MCP regression tests |
 
 ## Getting started
 
@@ -34,7 +34,7 @@ npm run check
 npm test
 ```
 
-The tests use an in-memory SQLite adapter and never connect to production.
+The tests use an in-memory SQLite adapter, synthetic RSA keys and mocked JWKS; they never connect to production. The V2.1 qualification passed 17 tests locally and in [GitHub CI](https://github.com/kongkitti2542-sys/SKB-CLOUD/actions/runs/50332374266). See [CHANGELOG.md](CHANGELOG.md).
 
 ### 2. Configure an isolated instance
 
