@@ -4,11 +4,11 @@ Use your own authorization server. SKB-CLOUD is a resource server, not an OAuth 
 
 ## Provider compatibility contract
 
-A provider must support authorization code with PKCE and discovery metadata (OAuth authorization server or OpenID Connect), the MCP resource parameter, and a client registration mode supported by the chosen host. For this release use a predefined client where possible: the existing backend accepts exactly one configured client ID, not arbitrary dynamically registered clients.
+A provider must support authorization code with PKCE and discovery metadata (OAuth authorization server or OpenID Connect), the MCP resource parameter, and a client registration mode supported by the chosen host. For this release use a predefined client where possible: the backend accepts only explicitly trusted client IDs, not arbitrary dynamically registered clients.
 
-The access token (not ID token) must be RS256 with a unique RSA kid, exact iss and sub, aud containing the exact HTTPS /mcp URL, azp or client_id matching AUTH_CLIENT_ID (both must match if both exist), exp no more than 3600 seconds ahead, and scope containing skb:read (plus skb:write for mutations). The issuer must end in / and serve keys at the relative .well-known/jwks.json path used by the existing backend. A provider advertising a different jwks_uri is not automatically compatible. Never disable checks to accommodate a provider.
+The access token (not ID token) must be RS256 with a unique RSA kid, exact iss and sub, aud containing the exact HTTPS /mcp URL, azp or client_id matching an explicitly trusted ID (both must be identical if both exist), exp no more than 3600 seconds ahead, and scope containing skb:read (plus skb:write for mutations). The issuer must end in / and serve keys at the relative .well-known/jwks.json path used by the existing backend. A provider advertising a different jwks_uri is not automatically compatible. Never disable checks to accommodate a provider.
 
-Auth0 is a candidate provider, not a certified integration. Other providers are conditional on the same contract. DCR and CIMD are not generally compatible with a fixed client ID unless the resulting identity exactly matches the configured ID. Separate client IDs for ChatGPT and Codex require separate isolated instances under the current contract.
+Auth0 is a candidate provider, not a certified integration. Other providers are conditional on the same contract. DCR and CIMD are not automatically trusted. Set AUTH_CLIENT_IDS to a JSON array of up to 32 exact client IDs to share one owner and resource across hosts. If AUTH_CLIENT_ID is also nonempty it must be included. Omit AUTH_CLIENT_IDS for legacy single-client mode; malformed or empty lists fail closed. All clients still require the same issuer, owner and audience and appropriate scopes. Remove an ID to revoke its access after configuration takes effect. No live enrollment is certified.
 
 ## Connect
 
