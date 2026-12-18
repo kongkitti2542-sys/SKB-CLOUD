@@ -1,3 +1,4 @@
+import { trustedClients, trustedClaim } from './clients.mjs';
 import { setupPage } from './setup.mjs';
 // SKB Cloudflare V2 — independent, fail-closed OAuth resource; no credentials in code.
 const RELEASE='2.0.6';
@@ -35,7 +36,7 @@ const hex=bytes=>Array.from(new Uint8Array(bytes),x=>x.toString(16).padStart(2,'
 const hash=async x=>hex(await crypto.subtle.digest('SHA-256',textEncoder.encode(x)));
 const b64u=x=>{if(typeof x!=='string'||! /^[A-Za-z0-9_-]+$/.test(x))throw Error('bad jwt');return Uint8Array.from(atob(x.replace(/-/g,'+').replace(/_/g,'/').padEnd(Math.ceil(x.length/4)*4,'=')),c=>c.charCodeAt(0))};
 const decode=x=>JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(b64u(x)));
-function configReady(e){return e.AUTH_ENABLED==='true'&&!!e.AUTH_ISSUER&&!!e.AUTH_CLIENT_ID&&!!e.AUTH_OWNER_SUB&&!!e.RESOURCE_URL}
+function configReady(e){return e.AUTH_ENABLED==='true'&&!!e.AUTH_ISSUER&&!!trustedClients(e)&&!!e.AUTH_OWNER_SUB&&!!e.RESOURCE_URL}
 export async function authenticate(req,e,fetcher=(...args)=>globalThis.fetch(...args)){
  const reject=reason=>{console.warn(JSON.stringify({event:'skb_v2_auth_rejected',reason}));return null};
  if(!configReady(e))return reject('config_incomplete');
@@ -46,7 +47,7 @@ export async function authenticate(req,e,fetcher=(...args)=>globalThis.fetch(...
  if(h.alg!=='RS256'||typeof h.kid!=='string'||h.kid.length>200||h.crit||h.jku||h.x5u)return reject('jwt_header_rejected');
  if(p.iss!==e.AUTH_ISSUER)return reject('issuer_mismatch');if(p.sub!==e.AUTH_OWNER_SUB)return reject('owner_mismatch');if(!(p.aud===e.RESOURCE_URL||Array.isArray(p.aud)&&p.aud.includes(e.RESOURCE_URL)))return reject('audience_mismatch');
  if(!Number.isSafeInteger(p.exp)||p.exp<=now)return reject('expiry_invalid');if(p.exp>now+3600)return reject('expiry_exceeds_policy');if(p.nbf!==undefined&&(!Number.isSafeInteger(p.nbf)||p.nbf>now))return reject('not_yet_valid');
- if(p.azp!==undefined&&p.azp!==e.AUTH_CLIENT_ID||p.client_id!==undefined&&p.client_id!==e.AUTH_CLIENT_ID||p.azp!==e.AUTH_CLIENT_ID&&p.client_id!==e.AUTH_CLIENT_ID)return reject('client_mismatch');
+ if(!trustedClaim(p,trustedClients(e)))return reject('client_mismatch');
  stage='jwks_fetch';const response=await fetcher(new URL('.well-known/jwks.json',e.AUTH_ISSUER).href,{redirect:'manual',signal:AbortSignal.timeout(8000)});if(!response.ok)return reject('jwks_http_error');
  stage='jwks_parse';const jwks=await response.json(),keys=jwks.keys?.filter(k=>k.kid===h.kid&&k.kty==='RSA'&&(!k.use||k.use==='sig')&&(!k.alg||k.alg==='RS256'));if(keys?.length!==1)return reject('jwks_key_not_unique');
  stage='key_import';const key=await crypto.subtle.importKey('jwk',keys[0],{name:'RSASSA-PKCS1-v1_5',hash:'SHA-256'},false,['verify']);
