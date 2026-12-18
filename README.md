@@ -2,7 +2,7 @@
 
 An open-source, self-hostable shared knowledge and mission evidence backend for AI assistants, built on Cloudflare Workers, D1 and the Model Context Protocol (MCP).
 
-**Source release:** 2.1.0-beta.1 · **Runtime protocol/backend version:** 2.0.6 · **License:** GNU AGPL-3.0-only · **Status:** beta
+**Source candidate (unreleased):** 2.2.0-beta.1 · **Runtime protocol/backend version:** 2.0.6 · **License:** GNU AGPL-3.0-only · **Status:** beta
 
 ## Features
 
@@ -23,9 +23,9 @@ An open-source, self-hostable shared knowledge and mission evidence backend for 
 
 ## Browser deployment (development preview)
 
-Cloudflare supports automatic provisioning of a new Worker and D1 from a public repository. The deployment button will be enabled after release qualification on the stable branch.
+Cloudflare documents automatic provisioning of a new Worker and D1 from a public repository and detection of the package deploy script. This repository's SHA-256 checkout and provisioning have not been live-qualified. The deployment button remains disabled pending isolated live qualification.
 
-Choose a new Worker and a new empty D1 database in your own account. Never reuse an existing database. The deploy script applies the initial migration using binding DB before deploying. Keep AUTH_ENABLED=false until your own OAuth issuer, client, owner and exact MCP URL are configured. Writes remain frozen until explicitly enabled. No API key is collected by SKB-CLOUD. Live provisioning and OAuth enrollment are not yet qualified.
+Choose a new Worker and a new empty D1 database in your own account. Never reuse an existing database. The deploy script applies the initial migration using binding DB before deploying. Review the actual provisioned database ID and Worker name first. Never run it against an existing instance. Workers Builds can automatically deploy subsequent pushes; disable automatic production builds until a safe update workflow is configured. Keep AUTH_ENABLED=false until your own OAuth issuer, client, owner and exact MCP URL are configured. Writes remain frozen until explicitly enabled. No API key is collected by SKB-CLOUD. Live provisioning and OAuth enrollment are not yet qualified.
 
 See https://developers.cloudflare.com/workers/platform/deploy-buttons/.
 
@@ -70,8 +70,8 @@ The OAuth provider must issue the intended resource audience, client claim (`azp
 With your own isolated config and Wrangler installed:
 
 ```sh
-npx wrangler d1 execute DB --local --file=db/schema.sql
-npx wrangler dev
+npx wrangler --config wrangler.toml d1 execute DB --local --file=db/schema.sql
+npx wrangler --config wrangler.toml dev
 ```
 
 The SQL file is a schema snapshot, not a migration for an existing database. No write-control row is seeded, so writes are frozen by default. If you explicitly intend to enable writes in your isolated local database:
@@ -104,4 +104,4 @@ See [CONTRIBUTING.md](CONTRIBUTING.md) and [SECURITY.md](SECURITY.md).
 
 ## Updating an existing instance (development preview)
 
-Use [/update](/update) on your own Worker and the [safe update and rollback guide](docs/update.md). The fresh-install deploy command is not an update command. Preserve the existing Worker, D1 binding, OAuth configuration and write-control state. The checklist is advisory and does not deploy or verify live account state.
+Open `/update` on your own Worker and the [safe update and rollback guide](docs/update.md). The fresh-install deploy command is not an update command. Preserve the existing Worker, D1 binding, OAuth configuration and write-control state. The checklist is advisory and does not deploy or verify live account state.
