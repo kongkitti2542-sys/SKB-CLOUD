@@ -41,3 +41,17 @@ test('MCP discovery and transport boundaries',async()=>{
   assert.equal((await worker.fetch(new Request(env.RESOURCE_URL,{method:'POST',headers:{origin:'https://other.example'}}),env)).status,403);
   assert.equal((await worker.fetch(new Request(env.RESOURCE_URL,{method:'POST'}),env)).status,401);
 });
+
+test('multiple trusted clients accept either exact identity, preserve scope and owner',async()=>{
+ const multi={...env,AUTH_CLIENT_IDS:'["client","second"]'};
+ assert.deepEqual(await authenticate(await request({azp:'second'}),multi,fetcher),{owner:'owner',write:true});
+ assert.deepEqual(await authenticate(await request({azp:undefined,client_id:'second',scope:'skb:read'}),{...multi,AUTH_CLIENT_ID:undefined},fetcher),{owner:'owner',write:false});
+ for(const claims of [{azp:'unknown'},{azp:'client',client_id:'second'},{azp:undefined},{azp:'second',sub:'other'},{azp:'second',aud:'other'}])assert.equal(await authenticate(await request(claims),multi,fetcher),null);
+});
+test('malformed allowlists fail closed without JWKS lookup',async()=>{
+ for(const raw of ['',null,'[]','["client","client"]','["other"]','["client","*"]','["client",null]','{}','bad']){
+ const e={...env,AUTH_CLIENT_IDS:raw};let called=false;
+ assert.equal(await authenticate(await request(),e,async()=>{called=true;return fetcher(e.AUTH_ISSUER)}),null);assert.equal(called,false);
+ assert.equal((await (await worker.fetch(new Request('https://resource.example/health'),e)).json()).auth_configured,false);
+ }
+});
