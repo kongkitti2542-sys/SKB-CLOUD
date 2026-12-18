@@ -85,8 +85,9 @@ async function readBody(req){if(!req.body)bad('missing body');let n=0,parts=[];c
 const rpc=(id,result)=>json({jsonrpc:'2.0',id,result});
 const rpcError=(id,code,message)=>json({jsonrpc:'2.0',id,error:{code,message}});
 export default {async fetch(req,e){
- const u=new URL(req.url),resource=e.RESOURCE_URL;
+ const u=new URL(req.url);
  if(u.pathname==='/setup')return req.method==='GET'?setupPage():new Response(null,{status:405,headers:{Allow:'GET'}});
+ const resource=e.RESOURCE_URL;
  if(u.pathname==='/health'&&req.method==='GET')return json({service:'Shared Knowledge Bridge V2',version:RELEASE,auth_configured:configReady(e)});
  if((u.pathname==='/.well-known/oauth-protected-resource/mcp'||u.pathname==='/.well-known/oauth-protected-resource')&&req.method==='GET')return json({resource,authorization_servers:[e.AUTH_ISSUER],scopes_supported:['skb:read','skb:write'],bearer_methods_supported:['header']});
  if(u.pathname!=='/mcp')return json({error:'not found'},404);
