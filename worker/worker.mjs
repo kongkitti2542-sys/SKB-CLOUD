@@ -83,13 +83,16 @@ async function read(db,owner,a,recent=false){
  const projection=`${META}${view==='full'?',content':view==='preview'?',length(content) AS content_length,substr(content,1,?) AS content_preview':',length(content) AS content_length'}`;
  const params=[...(view==='preview'?[preview]:[]),...bind];
  let rows;
- if(paginate){
- const rank=ranked?order.slice(0,-2):'0';
+ if(paginate&&!ranked){
+ const after=cursor?' AND (updated_at<? OR (updated_at=? AND id>?))':'';
+ rows=await all(db,`SELECT ${projection},0 AS page_rank FROM knowledge_entries WHERE ${where.join(' AND ')}${after} ORDER BY updated_at DESC,id ASC LIMIT ?`,[...params,...(cursor?[cursor[3],cursor[3],cursor[4]]:[]),limit+1]);
+ }else if(paginate){
+ const rank=order.slice(0,-2);
  const inner=`SELECT ${projection},${rank} AS page_rank FROM knowledge_entries WHERE ${where.join(' AND ')}`;
  const after=cursor?' WHERE (page_rank>? OR (page_rank=? AND (updated_at<? OR (updated_at=? AND id>?))))':'';
  rows=await all(db,`SELECT * FROM (${inner})${after} ORDER BY page_rank ASC,updated_at DESC,id ASC LIMIT ?`,[...(view==='preview'?[preview]:[]),...(ranked?Array(6).fill(q):[]),...bind,...(cursor?[cursor[2],cursor[2],cursor[3],cursor[3],cursor[4]]:[]),limit+1]);
  }else rows=await all(db,`SELECT ${projection} FROM knowledge_entries WHERE ${where.join(' AND ')} ORDER BY ${order}updated_at DESC,id ASC LIMIT ?`,[...params,...(ranked?Array(6).fill(q):[]),limit+1]);
- const ranks=rows.map(row=>row.page_rank);
+ const ranks=paginate?rows.map(row=>row.page_rank):null;
  const entries=rows.slice(0,limit).map(row=>{if(!paginate)return row;const {page_rank,...entry}=row;return entry});
  if(view==='preview')for(const row of entries)row.preview_truncated=row.content_length>Array.from(row.content_preview).length;
  const result={entries,retrieval:{match:mode,view,ambiguous:mode!=='legacy'&&mode!=='ranked'&&rows.length>1,has_more:rows.length>limit}};
@@ -101,10 +104,18 @@ async function read(db,owner,a,recent=false){
  };
  refreshCursor();
  if(a.context_budget!==undefined){
- const bytes=()=>textEncoder.encode(JSON.stringify(result)).length;
+ const bytes=value=>textEncoder.encode(JSON.stringify(value)).length;
  Object.assign(result.retrieval,{context_budget:a.context_budget,budget_truncated:false});
- while(bytes()>a.context_budget&&entries.length){entries.pop();result.retrieval.budget_truncated=true;result.retrieval.has_more=true;refreshCursor()}
- if(bytes()>a.context_budget)bad('context budget too small');
+ // Each entry is serialized once; commas and the empty array envelope account for the rest.
+ const sizes=entries.map(bytes);
+ let payload=sizes.reduce((sum,n)=>sum+n,0)+Math.max(0,entries.length-1);
+ const total=()=>payload+bytes({entries:[],retrieval:result.retrieval});
+ let size=total();
+ while(size>a.context_budget&&entries.length){
+ entries.pop();payload-=sizes.pop()+(entries.length?1:0);
+ result.retrieval.budget_truncated=true;result.retrieval.has_more=true;refreshCursor();size=total();
+ }
+ if(size>a.context_budget)bad('context budget too small');
  }
  return result;
 }
