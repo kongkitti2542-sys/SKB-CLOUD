@@ -152,7 +152,12 @@ export default {async fetch(req,e){
  const body=JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(data));
  if(u.pathname==='/backup/export')return json(await exportPage(e.DB,identity.owner,body.after??''));
  const apply=u.pathname==='/backup/import';if(apply&&body.confirm!==true)return json({error:'confirmation required'},400);
- return json(await importBackup(e.DB,identity,body.backup,apply));
+ // Bind review to the exact authenticated bearer and backup digest; no stored session.
+ const token=req.headers.get('authorization');
+ const review=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(JSON.stringify([token,identity.owner,body.backup?.sha256])))),x=>x.toString(16).padStart(2,'0')).join('');
+ if(apply&&body.review!==review)return json({error:'matching dry run required'},400);
+ const result=await importBackup(e.DB,identity,body.backup,apply);
+ return json(apply?result:{...result,review});
  }catch{return json({error:'backup operation rejected'},400)}
  }
  if(u.pathname==='/setup')return req.method==='GET'?setupPage():new Response(null,{status:405,headers:{Allow:'GET'}});
