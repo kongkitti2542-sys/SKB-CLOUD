@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.4.0-beta.1 — Candidate
+
+- Owner-scoped portable export, SHA-256 validation, dry run and insert-only recovery.
+- Browser backup center; manual short-lived OAuth token required.
+- No schema or MCP tool changes. Live qualification pending.
+
 ## 2.3.0-beta.1 — Release candidate (publication pending)
 
 - Opt-in ranked search, SQL preview projection, UTF-8 context budget and keyset pagination.
