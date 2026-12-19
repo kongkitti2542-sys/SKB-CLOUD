@@ -9,7 +9,7 @@ const f=(type,more={})=>({type,...more});
 const s=(maxLength,minLength=1)=>f('string',{minLength,maxLength});
 const LIMIT=f('integer',{minimum:1,maximum:50});
 const VIEW=f('string',{enum:['full','metadata','preview']});
-const CONTEXT={preview_chars:f('integer',{minimum:1,maximum:2000}),context_budget:f('integer',{minimum:256,maximum:2000000})};
+const CONTEXT={paginate:f('boolean'),cursor:s(4096),preview_chars:f('integer',{minimum:1,maximum:2000}),context_budget:f('integer',{minimum:256,maximum:2000000})};
 const COMMON={title:s(180),content:s(20000),category:s(80),project:s(160),tags:f('array',{items:s(50),maxItems:20}),source:s(160),confidence:f('number',{minimum:0,maximum:1})};
 const schema=(properties,required=[])=>({type:'object',properties,required,additionalProperties:false});
 export const TOOLS=[
@@ -27,6 +27,7 @@ const bad=m=>{throw new InputError(m)};
 const json=(value,status=200,headers={})=>new Response(JSON.stringify(value),{status,headers:{'content-type':'application/json; charset=utf-8','cache-control':'no-store',...headers}});
 function validate(spec,value,key){
  if(spec.type==='string'&&(typeof value!=='string'||!value.trim()||value.includes('\0')||value.length>(spec.maxLength??Infinity)||value.length<(spec.minLength??0)))bad('invalid '+key);
+ if(spec.type==='boolean'&&typeof value!=='boolean')bad('invalid '+key);
  if(spec.type==='integer'&&!Number.isSafeInteger(value))bad('invalid '+key);
  if(spec.type==='number'&&(typeof value!=='number'||!Number.isFinite(value)))bad('invalid '+key);
  if(spec.minimum!==undefined&&value<spec.minimum||spec.maximum!==undefined&&value>spec.maximum)bad('invalid '+key);
@@ -71,14 +72,38 @@ async function read(db,owner,a,recent=false){
  const preview=a.preview_chars??500;
  const ranked=mode==='ranked',q=ranked?a.query.trim().toLowerCase():null;
  const order=ranked?`CASE WHEN lower(title)=? THEN 0 WHEN instr(lower(title),?)=1 THEN 1 WHEN instr(lower(title),?)>0 THEN 2 WHEN instr(lower(coalesce(tags,'')),?)>0 THEN 3 WHEN instr(lower(coalesce(project,'')),?)>0 OR instr(lower(coalesce(category,'')),?)>0 THEN 4 ELSE 5 END, `:'';
- const rows=await all(db,`SELECT ${META}${view==='full'?',content':view==='preview'?',length(content) AS content_length,substr(content,1,?) AS content_preview':',length(content) AS content_length'} FROM knowledge_entries WHERE ${where.join(' AND ')} ORDER BY ${order}updated_at DESC,id ASC LIMIT ?`,[...(view==='preview'?[preview]:[]),...bind,...(ranked?Array(6).fill(q):[]),limit+1]);
- const entries=rows.slice(0,limit);
+ const paginate=a.paginate===true;
+ if(a.cursor!==undefined&&!paginate)bad('cursor requires paginate');
+ const fingerprint=paginate?await hash(JSON.stringify([owner,recent,mode,a.query??null,a.project??null,a.category??null])):null;
+ let cursor=null;
+ if(a.cursor!==undefined){
+ try{cursor=decode(a.cursor)}catch{bad('invalid cursor')}
+ if(!Array.isArray(cursor)||cursor.length!==5||cursor[0]!==1||cursor[1]!==fingerprint||!Number.isInteger(cursor[2])||cursor[2]<0||cursor[2]>5||(!ranked&&cursor[2]!==0)||typeof cursor[3]!=='string'||cursor[3].length>128||typeof cursor[4]!=='string'||!cursor[4]||cursor[4].length>128)bad('invalid cursor');
+ }
+ const projection=`${META}${view==='full'?',content':view==='preview'?',length(content) AS content_length,substr(content,1,?) AS content_preview':',length(content) AS content_length'}`;
+ const params=[...(view==='preview'?[preview]:[]),...bind];
+ let rows;
+ if(paginate){
+ const rank=ranked?order.slice(0,-2):'0';
+ const inner=`SELECT ${projection},${rank} AS page_rank FROM knowledge_entries WHERE ${where.join(' AND ')}`;
+ const after=cursor?' WHERE (page_rank>? OR (page_rank=? AND (updated_at<? OR (updated_at=? AND id>?))))':'';
+ rows=await all(db,`SELECT * FROM (${inner})${after} ORDER BY page_rank ASC,updated_at DESC,id ASC LIMIT ?`,[...(view==='preview'?[preview]:[]),...(ranked?Array(6).fill(q):[]),...bind,...(cursor?[cursor[2],cursor[2],cursor[3],cursor[3],cursor[4]]:[]),limit+1]);
+ }else rows=await all(db,`SELECT ${projection} FROM knowledge_entries WHERE ${where.join(' AND ')} ORDER BY ${order}updated_at DESC,id ASC LIMIT ?`,[...params,...(ranked?Array(6).fill(q):[]),limit+1]);
+ const ranks=rows.map(row=>row.page_rank);
+ const entries=rows.slice(0,limit).map(row=>{if(!paginate)return row;const {page_rank,...entry}=row;return entry});
  if(view==='preview')for(const row of entries)row.preview_truncated=row.content_length>Array.from(row.content_preview).length;
  const result={entries,retrieval:{match:mode,view,ambiguous:mode!=='legacy'&&mode!=='ranked'&&rows.length>1,has_more:rows.length>limit}};
+ const refreshCursor=()=>{
+ if(!paginate)return;
+ const last=entries.at(-1);
+ result.retrieval.next_cursor=result.retrieval.has_more&&last?btoa(String.fromCharCode(...textEncoder.encode(JSON.stringify([1,fingerprint,ranks[entries.length-1],last.updated_at,last.id])))).replace(/\\+/g,'-').replace(/\\//g,'_').replace(/=+$/,''):null;
+ result.retrieval.page_blocked=result.retrieval.has_more&&!last;
+ };
+ refreshCursor();
  if(a.context_budget!==undefined){
  const bytes=()=>textEncoder.encode(JSON.stringify(result)).length;
  Object.assign(result.retrieval,{context_budget:a.context_budget,budget_truncated:false});
- while(bytes()>a.context_budget&&entries.length){entries.pop();result.retrieval.budget_truncated=true;result.retrieval.has_more=true}
+ while(bytes()>a.context_budget&&entries.length){entries.pop();result.retrieval.budget_truncated=true;result.retrieval.has_more=true;refreshCursor()}
  if(bytes()>a.context_budget)bad('context budget too small');
  }
  return result;
