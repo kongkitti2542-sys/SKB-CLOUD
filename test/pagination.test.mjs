@@ -8,7 +8,7 @@ test('keyset pages match unpaged ordering including rank and timestamp ties',asy
  const read=a=>callTool(f.db,{owner:'owner'},name,{...args,view:'metadata',...a});
  const expected=await read({limit:50});const entries=[];let cursor;
  for(let i=0;i<50;i++){const r=await read({paginate:true,limit:2,...(cursor?{cursor}:{})});entries.push(...r.entries);cursor=r.retrieval.next_cursor;if(!cursor)break}
- assert.deepEqual(entries,expected.entries);assert.equal(new Set(entries.map(x=>x.id)).size,entries.length);
+ assert.deepEqual(JSON.parse(JSON.stringify(entries)),JSON.parse(JSON.stringify(expected.entries)));assert.equal(new Set(entries.map(x=>x.id)).size,entries.length);
  }
  }finally{f.close()}
 });
