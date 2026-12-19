@@ -52,3 +52,8 @@ test('recovery benchmark: isolated target, exact portable parity and retry',asyn
  }finally{f.close();t.close()}
  }
 });
+
+test('backup form controls are restored after every operation',async()=>{
+ const html=await backupPage().text();
+ assert.ok(html.includes("finally{for(const b of document.querySelectorAll('button,input'))b.disabled=false}"));
+});
