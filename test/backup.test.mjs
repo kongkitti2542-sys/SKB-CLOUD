@@ -37,13 +37,13 @@ test('foreign collision and invalid duplicate backup do not overwrite',async()=>
 test('recovery benchmark: isolated target, exact portable parity and retry',async()=>{
  for(const n of [100,1000,10000]){
  const f=backupFixture(n,500),t=backupFixture(0,500);try{
+ t.sqlite.exec("UPDATE knowledge_entries SET id='target-existing-'||id");
  const db=adapter(f),target=adapter(t),identity={owner:'restored',write:true};let after='',count=0,bytes=0,exportMs=0,importMs=0;
  do{let start=performance.now();const r=await exportPage(db,'owner',after);exportMs+=performance.now()-start;const entries=await verifyBackup(r.backup);
- // Curated IDs already exist in target; use an empty target database instead below.
- const portable=await makeBackup(entries.map(e=>({...e,id:'restored-'+e.id})));
+ const portable=r.backup;
  bytes+=Buffer.byteLength(JSON.stringify(portable));start=performance.now();const result=await importBackup(target,identity,portable,true);importMs+=performance.now()-start;
  assert.ok(result.complete);assert.ok(result.results.every(x=>x.status==='inserted'));assert.ok((await importBackup(target,identity,portable,true)).results.every(x=>x.status==='unchanged'));
- for(const e of portable.entries){const row=t.sqlite.prepare('SELECT id,title,content,status,version,created_at,updated_at FROM knowledge_entries WHERE owner_id=? AND id=?').get(identity.owner,e.id);for(const k of Object.keys(row))assert.equal(row[k],e[k]);}
+ for(const e of portable.entries){const row=t.sqlite.prepare('SELECT id,title,content,category,project,tags,source,confidence,status,version,created_at,updated_at FROM knowledge_entries WHERE owner_id=? AND id=?').get(identity.owner,e.id);for(const k of Object.keys(row))assert.equal(row[k],e[k]);}
  count+=entries.length;after=r.next;
  }while(after!==null);
  assert.equal(count,f.sqlite.prepare("SELECT count(*) AS n FROM knowledge_entries WHERE owner_id='owner'").get().n);
