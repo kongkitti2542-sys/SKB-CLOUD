@@ -1,3 +1,4 @@
+import {backupPage,exportPage,importBackup} from './backup.mjs';
 import { releaseManifest, updatePage } from './update.mjs';
 import { diagnosticReport, doctorPage } from './diagnostics.mjs';
 import { trustedClients, trustedClaim } from './clients.mjs';
@@ -139,6 +140,21 @@ const rpc=(id,result)=>json({jsonrpc:'2.0',id,result});
 const rpcError=(id,code,message)=>json({jsonrpc:'2.0',id,error:{code,message}});
 export default {async fetch(req,e){
  const u=new URL(req.url);
+ if(u.pathname==='/backup')return req.method==='GET'?backupPage():new Response(null,{status:405});
+ if(['/backup/export','/backup/verify','/backup/import'].includes(u.pathname)){
+ if(req.method!=='POST')return json({error:'method not allowed'},405);
+ const origin=req.headers.get('origin');if(origin&&origin!==u.origin)return json({error:'origin not permitted'},403);
+ const identity=await authenticate(req,e);if(!identity||u.pathname==='/backup/import'&&!identity.write)return json({error:'unauthorized'},401);
+ if(!/^application\/json(?:\s*;|$)/i.test(req.headers.get('content-type')||''))return json({error:'JSON required'},415);
+ try{
+ const reader=req.body.getReader();let size=0,parts=[];try{while(true){const {done,value}=await reader.read();if(done)break;size+=value.byteLength;if(size>8000000){await reader.cancel();return json({error:'request too large'},413)}parts.push(value)}}finally{reader.releaseLock()}
+ const data=new Uint8Array(size);let offset=0;for(const p of parts){data.set(p,offset);offset+=p.length}
+ const body=JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(data));
+ if(u.pathname==='/backup/export')return json(await exportPage(e.DB,identity.owner,body.after??''));
+ const apply=u.pathname==='/backup/import';if(apply&&body.confirm!==true)return json({error:'confirmation required'},400);
+ return json(await importBackup(e.DB,identity,body.backup,apply));
+ }catch{return json({error:'backup operation rejected'},400)}
+ }
  if(u.pathname==='/setup')return req.method==='GET'?setupPage():new Response(null,{status:405,headers:{Allow:'GET'}});
  if(u.pathname==='/doctor')return req.method==='GET'?doctorPage():new Response(null,{status:405,headers:{Allow:'GET'}});
  if(u.pathname==='/diagnostics'){
