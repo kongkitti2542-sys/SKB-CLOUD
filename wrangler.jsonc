@@ -1,0 +1,20 @@
+{
+  "name": "skb-cloud-selfhost",
+  "main": "worker/worker.mjs",
+  "compatibility_date": "2026-12-16",
+  "vars": {
+    "AUTH_ENABLED": "false",
+    "AUTH_ISSUER": "",
+    "AUTH_CLIENT_ID": "",
+    "AUTH_OWNER_SUB": "",
+    "RESOURCE_URL": "https://example.invalid/mcp"
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "skb-cloud-selfhost-db",
+      "database_id": "00000000-0000-0000-0000-000000000000",
+      "migrations_dir": "db/migrations"
+    }
+  ]
+}

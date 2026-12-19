@@ -9,6 +9,7 @@
   },
   "scripts": {
     "test": "node --test",
-    "check": "node --check worker/worker.mjs"
+    "check": "node --check worker/worker.mjs",
+    "deploy": "npx wrangler d1 migrations apply DB --remote && npx wrangler deploy"
   }
 }
