@@ -2,7 +2,7 @@
 
 An open-source, self-hostable shared knowledge and mission evidence backend for AI assistants, built on Cloudflare Workers, D1 and the Model Context Protocol (MCP).
 
-**Source candidate (unreleased):** 2.2.0-beta.1 · **Runtime protocol/backend version:** 2.0.6 · **License:** GNU AGPL-3.0-only · **Status:** beta
+**Source candidate (unreleased):** 2.3.0-beta.1 · **Runtime protocol/backend version:** 2.0.6 · **License:** GNU AGPL-3.0-only · **Status:** beta
 
 ## Features
 
@@ -10,6 +10,16 @@ An open-source, self-hostable shared knowledge and mission evidence backend for 
 - Idempotent creation and optimistic concurrency for updates
 - OAuth bearer-token validation (RS256/JWKS, audience, client, owner, expiry and scopes)
 - D1 write freeze and no-delete guards
+
+## Intelligent Knowledge Retrieval (V2.3 beta)
+
+- Default legacy retrieval remains unchanged; opt in to ranked search with `match: "ranked"`.
+- Use `view: "metadata"` or `view: "preview"` (optional `preview_chars`) to reduce response size.
+- Use `context_budget` for a UTF-8 retrieval-result byte budget, not a token or entire MCP envelope limit.
+- Use `paginate: true` and the returned `next_cursor` for continuation. Cursors are not snapshots; concurrent edits can change results.
+- See [ranked search](docs/ranked-search.md), [context budget](docs/context-budget.md), [pagination](docs/pagination.md), and [benchmark report](docs/v2.3-benchmark.md).
+
+Synthetic qualification: 47/47 regression tests and 9/9 benchmark matrices passed. At 10,000 generated rows and 4,000-character content, full-view budget median fell from 12.078 to 1.189 ms (WP03 to WP04); preview and metadata reduced simulated JSON-RPC bytes by 80.8% and 93.8% versus full view. Ranked search improves priority ordering but is slower in this fixture. These are Node SQLite measurements, not live D1, Worker CPU or token savings.
 
 ## Repository
 
@@ -50,7 +60,7 @@ npm run check
 npm test
 ```
 
-The tests use an in-memory SQLite adapter, synthetic RSA keys and mocked JWKS; they never connect to production. The V2.1 qualification passed 17 tests locally and in [GitHub CI](https://github.com/kongkitti2542-sys/SKB-CLOUD/actions/runs/50332374266). See [CHANGELOG.md](CHANGELOG.md).
+The tests use an in-memory SQLite adapter, synthetic RSA keys and mocked JWKS; they never connect to production. The V2.3 engineering candidate passed 47 tests in [GitHub CI](https://github.com/kongkitti2542-sys/SKB-CLOUD/actions/runs/50422142478). See [CHANGELOG.md](CHANGELOG.md).
 
 ### 2. Configure an isolated instance
 
