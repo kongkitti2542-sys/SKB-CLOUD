@@ -4,6 +4,10 @@ An open-source, self-hostable shared knowledge and mission evidence backend for 
 
 **Source candidate (unreleased):** 2.4.1-beta.1 · **Runtime protocol/backend version:** 2.0.6 · **License:** GNU AGPL-3.0-only · **Status:** beta
 
+## Maintenance status
+
+Feature development is frozen; V2.5 is suspended. See [maintenance policy](MAINTENANCE.md) for supported fixes and the pending controlled live qualification. The V2.4.1 candidate is not yet a published release or production-qualified.
+
 ## Features
 
 - Owner-scoped knowledge retrieval and recent entries
