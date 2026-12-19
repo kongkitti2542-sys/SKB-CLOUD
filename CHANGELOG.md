@@ -1,12 +1,21 @@
 # Changelog
 
-## 2.4.0-beta.1 — Candidate
+## 2.4.1-beta.1 — 2026-12-19, public pre-release
+
+- Corrected import status and recovery verification; added advisory dry-run binding.
+- Fixed backup form control restoration and improved installation guidance.
+- Isolated Cloudflare Worker/D1 and Auth0 enrollment passed; four MCP tools and three client write markers verified.
+- [Release](https://github.com/kongkitti2542-sys/SKB-CLOUD/releases/tag/v2.4.1-beta.1) · [CI](https://github.com/kongkitti2542-sys/SKB-CLOUD/actions/runs/50506098461).
+- Maintenance active; V2.5 suspended. Live backup/restore and independent client read receipts remain unverified.
+
+
+## 2.4.0-beta.1 — Public pre-release
 
 - Owner-scoped portable export, SHA-256 validation, dry run and insert-only recovery.
 - Browser backup center; manual short-lived OAuth token required.
 - No schema or MCP tool changes. Live qualification pending.
 
-## 2.3.0-beta.1 — Release candidate (publication pending)
+## 2.3.0-beta.1 — Public pre-release
 
 - Opt-in ranked search, SQL preview projection, UTF-8 context budget and keyset pagination.
 - Linear entry byte accounting and simplified non-ranked keyset SQL; preserve dual MCP response representation.

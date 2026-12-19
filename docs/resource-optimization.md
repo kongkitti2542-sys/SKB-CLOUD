@@ -8,4 +8,4 @@ Non-ranked pagination uses a direct owner/status/filter query with timestamp/id 
 
 Both MCP content and structuredContent remain unchanged. No auth, write, dependency or tool changes. Context budget still excludes the outer MCP envelope and duplicated representation.
 
-Tests compare the optimized budget against a full-serialization oracle across views, ranked/legacy/recent retrieval, pagination, Unicode and boundary budgets; direct keyset parity checks full, preview and metadata. WP05 will measure actual local benchmark results; live D1/Worker CPU and host token savings remain unqualified.
+Tests compare the optimized budget against a full-serialization oracle across views, ranked/legacy/recent retrieval, pagination, Unicode and boundary budgets; direct keyset parity checks full, preview and metadata. WP05 completed the [local integrated benchmark](v2.3-benchmark.md); live D1/Worker CPU and host token savings remain unqualified.

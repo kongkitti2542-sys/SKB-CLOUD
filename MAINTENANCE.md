@@ -4,10 +4,10 @@ Effective 2026-12-19: active maintenance mode; core MCP production activation co
 
 ## Baselines
 
-- Public beta: v2.4.0-beta.1.
-- Deployed core MCP baseline: `20152f653cdcd998c91167b1ff0a6dde1c7f919f4d69bebb08fdb1678e115b44` (v2.4.1-beta.1 candidate, not a published tag).
+- Public beta: [v2.4.1-beta.1](https://github.com/kongkitti2542-sys/SKB-CLOUD/releases/tag/v2.4.1-beta.1).
+- Deployed core MCP baseline: `20152f653cdcd998c91167b1ff0a6dde1c7f919f4d69bebb08fdb1678e115b44` (runtime baseline; published tag adds documentation only).
 - Candidate CI: https://github.com/kongkitti2542-sys/SKB-CLOUD/actions/runs/50475140847 (success).
-- Maintenance branch: maintenance/v2.4. Preserve the frozen candidate and public release.
+- Default branch: main; historical maintenance branch: maintenance/v2.4. Preserve the frozen candidate and public release.
 
 ## Scope
 

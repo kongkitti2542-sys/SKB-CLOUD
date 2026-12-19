@@ -1,4 +1,4 @@
-# OAuth and MCP connection (V2.2 preview)
+# OAuth and MCP connection (V2.4.1 beta)
 
 Use your own authorization server. SKB-CLOUD is a resource server, not an OAuth issuer. Start with a new isolated instance and keep writes frozen.
 
@@ -8,7 +8,7 @@ A provider must support authorization code with PKCE and discovery metadata (OAu
 
 The access token (not ID token) must be RS256 with a unique RSA kid, exact iss and sub, aud containing the exact HTTPS /mcp URL, azp or client_id matching an explicitly trusted ID (both must be identical if both exist), exp no more than 3600 seconds ahead, and scope containing skb:read (plus skb:write for mutations). The issuer must end in / and serve keys at the relative .well-known/jwks.json path used by the existing backend. A provider advertising a different jwks_uri is not automatically compatible. Never disable checks to accommodate a provider.
 
-Auth0 is a candidate provider, not a certified integration. Other providers are conditional on the same contract. DCR and CIMD are not automatically trusted. Set AUTH_CLIENT_IDS to a JSON array of up to 32 exact client IDs to share one owner and resource across hosts. If AUTH_CLIENT_ID is also nonempty it must be included. Omit AUTH_CLIENT_IDS for legacy single-client mode; malformed or empty lists fail closed. All clients still require the same issuer, owner and audience and appropriate scopes. Remove an ID to revoke its access after configuration takes effect. No live enrollment is certified.
+Auth0 was validated on the isolated owner instance for core MCP and ChatGPT, Dots and Codex writes; other installations are not automatically certified. Other providers are conditional on the same contract. DCR and CIMD are not automatically trusted. Set AUTH_CLIENT_IDS to a JSON array of up to 32 exact client IDs to share one owner and resource across hosts. If AUTH_CLIENT_ID is also nonempty it must be included. Omit AUTH_CLIENT_IDS for legacy single-client mode; malformed or empty lists fail closed. All clients still require the same issuer, owner and audience and appropriate scopes. Remove an ID to revoke its access after configuration takes effect. For Auth0, create a dedicated API with the exact MCP URL as identifier, RS256 and access token lifetime at most 3600 seconds. Define skb:read and skb:write and grant User-Delegated Access to the dedicated application. Use a public/native client with authorization code PKCE and token endpoint authentication None where supported. Register the host's exact callback (ChatGPT used https://chatgpt.com/connector_platform_oauth_redirect). If enrollment fails, check API access grants, audience and token expiry before reconnecting. Never expose client secrets or tokens.
 
 ## Connect
 

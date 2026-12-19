@@ -1,12 +1,12 @@
-# SKB Cloudflare V2
+# SKB-CLOUD
 
 An open-source, self-hostable shared knowledge and mission evidence backend for AI assistants, built on Cloudflare Workers, D1 and the Model Context Protocol (MCP).
 
-**Source candidate (unreleased):** 2.4.1-beta.1 · **Runtime protocol/backend version:** 2.0.6 · **License:** GNU AGPL-3.0-only · **Status:** beta
+**Public source release:** [2.4.1-beta.1](https://github.com/kongkitti2542-sys/SKB-CLOUD/releases/tag/v2.4.1-beta.1) · **Runtime protocol/backend version:** 2.0.6 · **License:** GNU AGPL-3.0-only · **Status:** beta
 
 ## Maintenance status
 
-Feature development is frozen; V2.5 is suspended. See [maintenance policy](MAINTENANCE.md) for supported fixes and the pending controlled live qualification. The V2.4.1 candidate is not yet a published release or production-qualified.
+Feature development is frozen; V2.5 is suspended. See [maintenance policy](MAINTENANCE.md) for supported fixes and the completed core MCP qualification. The public beta has been validated on an isolated hosted Worker and D1 with Auth0, all four MCP tools, and write markers from ChatGPT, Dots and Codex. Live backup/restore, independent client read receipts and live resource measurements remain unverified. Stable release is not yet declared.
 
 ## Features
 
@@ -29,23 +29,23 @@ Synthetic qualification: 47/47 regression tests and 9/9 benchmark matrices passe
 
 | Path | Purpose |
 | --- | --- |
-| `worker/worker.mjs` | Worker module exported from the deployed 2.0.6 backend |
+| `worker/worker.mjs` | Current Worker module derived from the original 2.0.6 backend |
 | `db/schema.sql` | Schema-only D1 snapshot (no data or migration ledger) |
 | `wrangler.example.toml` | Isolated deployment template |
 | `examples/chatgpt/` | Placeholder connector manifests |
 | `test/` | Synthetic database, OAuth and MCP regression tests |
 
-## Browser deployment (development preview)
+## Browser deployment (manual setup)
 
-Cloudflare documents automatic provisioning of a new Worker and D1 from a public repository and detection of the package deploy script. This repository's SHA-256 checkout and provisioning have not been live-qualified. The deployment button remains disabled pending isolated live qualification.
+Cloudflare documents automatic provisioning of a new Worker and D1 from a public repository and detection of the package deploy script. This repository's SHA-256 checkout and provisioning have not been live-qualified. The deployment button remains disabled pending qualification of the automated deployment path.
 
-Choose a new Worker and a new empty D1 database in your own account. Never reuse an existing database. The deploy script applies the initial migration using binding DB before deploying. Review the actual provisioned database ID and Worker name first. Never run it against an existing instance. Workers Builds can automatically deploy subsequent pushes; disable automatic production builds until a safe update workflow is configured. Keep AUTH_ENABLED=false until your own OAuth issuer, client, owner and exact MCP URL are configured. Writes remain frozen until explicitly enabled. No API key is collected by SKB-CLOUD. Live provisioning and OAuth enrollment are not yet qualified.
+Choose a new Worker and a new empty D1 database in your own account. Never reuse an existing database. The deploy script applies the initial migration using binding DB before deploying. Review the actual provisioned database ID and Worker name first. Never run it against an existing instance. Workers Builds can automatically deploy subsequent pushes; disable automatic production builds until a safe update workflow is configured. Keep AUTH_ENABLED=false until your own OAuth issuer, client, owner and exact MCP URL are configured. Writes remain frozen until explicitly enabled. No API key is collected by SKB-CLOUD. Manual isolated provisioning and Auth0 enrollment passed for the owner instance; automated provisioning remains unqualified.
 
 See https://developers.cloudflare.com/workers/platform/deploy-buttons/.
 
-## First-time setup wizard (development preview)
+## First-time setup wizard
 
-Open `/setup` on your newly provisioned Worker. Enter its HTTPS origin, OAuth issuer (including trailing slash), client ID and owner subject. The browser generates configuration with authentication disabled and the exact MCP endpoint. Copy the values into your own Cloudflare Worker settings. The wizard does not save data, call APIs, verify OAuth connectivity, or enable writes. Never enter a client secret or API key. Live browser and Cloudflare qualification remain pending.
+Open `/setup` on your newly provisioned Worker. Enter its HTTPS origin, OAuth issuer (including trailing slash), client ID and owner subject. The browser generates configuration with authentication disabled and the exact MCP endpoint. Copy the values into your own Cloudflare Worker settings. The wizard does not save data, call APIs, verify OAuth connectivity, or enable writes. Never enter a client secret or API key. The wizard itself has not been independently browser-qualified.
 
 ## Health and diagnostics (development preview)
 
@@ -58,13 +58,13 @@ Prerequisites: Node.js 24+, access to a Cloudflare account, Wrangler CLI and you
 ### 1. Local tests
 
 ```sh
-git clone --branch maintenance/v2.4 --single-branch https://github.com/kongkitti2542-sys/SKB-CLOUD.git
+git clone --branch v2.4.1-beta.1 --single-branch https://github.com/kongkitti2542-sys/SKB-CLOUD.git
 cd SKB-CLOUD
 npm run check
 npm test
 ```
 
-The tests use an in-memory SQLite adapter, synthetic RSA keys and mocked JWKS; they never connect to production. The V2.3 engineering candidate passed 47 tests in [GitHub CI](https://github.com/kongkitti2542-sys/SKB-CLOUD/actions/runs/50422142478). See [CHANGELOG.md](CHANGELOG.md).
+The tests use an in-memory SQLite adapter, synthetic RSA keys and mocked JWKS; they never connect to production. The published beta baseline passed [CI](https://github.com/kongkitti2542-sys/SKB-CLOUD/actions/runs/50505308444). See [CHANGELOG.md](CHANGELOG.md).
 
 ### 2. Configure an isolated instance
 
@@ -101,11 +101,11 @@ npx wrangler --config wrangler.toml d1 execute DB --remote --file=db/schema.sql
 npx wrangler --config wrangler.toml deploy
 ```
 
-Open /health and /setup on the new Worker. In your OAuth provider create a dedicated API audience equal to the new HTTPS /mcp URL, define skb:read and skb:write, and authorize a dedicated client. Configure the exact issuer, client ID, owner subject and resource URL; enable authentication only after review. Connect the client and verify read access before enabling writes on the new database using the explicit write-control command above with --remote instead of --local. Test creation, retrieval and backup with synthetic data. Never run these fresh-install commands against an existing instance. Live OAuth compatibility remains unverified.
+Open /health and /setup on the new Worker. In your OAuth provider create a dedicated API audience equal to the new HTTPS /mcp URL, define skb:read and skb:write, and authorize a dedicated client. Configure the exact issuer, client ID, owner subject and resource URL; enable authentication only after review. Connect the client and verify read access before enabling writes on the new database using the explicit write-control command above with --remote instead of --local. Test creation, retrieval and backup with synthetic data. Never run these fresh-install commands against an existing instance. Auth0 was validated on the owner instance; see the provider guide for exact requirements.
 
 ### 4. Connect an MCP client
 
-See the [OAuth provider compatibility and connection guide](docs/oauth-mcp.md). The setup wizard generates connection instructions for each explicitly trusted client; live enrollment is not yet qualified.
+See the [OAuth provider compatibility and connection guide](docs/oauth-mcp.md). The setup wizard generates connection instructions for each explicitly trusted client; Auth0 enrollment and cross-client writes passed on the owner instance.
 
 Register your new MCP endpoint with your client and complete OAuth enrollment. The example manifests contain placeholders, not a working ChatGPT app registration. Create your own app in your account if required.
 
@@ -113,7 +113,7 @@ The backend exposes `GET /health`, OAuth protected resource metadata, and `POST 
 
 ## Scope and limitations
 
-The initial source was captured from a deployed Worker, not the full original development history. The example configuration is deliberately distinct from production. The local tests cover selected security and data invariants but do not qualify live Cloudflare D1/Workerd, OAuth enrollment, or ChatGPT integration. SKB-Pro and SKB-Pro Pilot are separate products and their source is not part of this repository.
+The initial source was captured from a deployed Worker, not the full original development history. The example configuration is deliberately distinct from production. Local tests cover selected security and data invariants. Separate live core MCP validation passed; this is not an independent security audit or full recovery qualification. SKB-Pro and SKB-Pro Pilot are separate products and their source is not part of this repository.
 
 ## Contributing and security
 
@@ -129,4 +129,4 @@ Open `/update` on your own Worker and the [safe update and rollback guide](docs/
 
 ## V2.4 portable backup beta
 
-Open `/backup` for paged export, dry run and non-destructive import. See [Backup and recovery](docs/backup.md) for OAuth token requirements, plaintext handling and limitations. V2.4.1 qualification pending. The maintenance branch is available before the release tag is published. Pin a reviewed commit for deployment.
+Open `/backup` for paged export, dry run and non-destructive import. See [Backup and recovery](docs/backup.md) for OAuth token requirements, plaintext handling and limitations. V2.4.1 local recovery benchmarks passed; live backup and restore remain unqualified. Pin a reviewed commit for deployment.

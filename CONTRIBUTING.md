@@ -1,5 +1,7 @@
 # Contributing
 
+Maintenance mode is active. Submit focused security, data integrity, reproducible bug, compatibility or documentation fixes. New features are deferred; see [MAINTENANCE.md](MAINTENANCE.md).
+
 1. Fork the repository and create a feature branch.
 2. Use Node.js 24 or newer.
 3. Run `npm run check` and `npm test`.

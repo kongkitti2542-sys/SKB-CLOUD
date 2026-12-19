@@ -4,7 +4,7 @@ Report suspected vulnerabilities privately to the repository owner. If GitHub pr
 
 ## Supported baseline
 
-The current source baseline is 2.0.6. This is a beta project; there is no fixed security support SLA.
+The current public source baseline is v2.4.1-beta.1; inherited runtime/backend identifier is 2.0.6. This is a beta project; there is no fixed security support SLA.
 
 ## Deployment boundaries
 
@@ -14,4 +14,4 @@ The current source baseline is 2.0.6. This is a beta project; there is no fixed 
 - New database instances reject writes until explicitly enabled.
 - Do not use production data to reproduce bugs.
 
-The local suite uses synthetic owners and SQLite, not a live OAuth/Cloudflare integration. It is not an independent security audit or production qualification.
+The local suite uses synthetic owners and SQLite, not a live OAuth/Cloudflare integration. Separate live core MCP validation passed on the owner instance. Neither result constitutes an independent security audit or full recovery qualification.
