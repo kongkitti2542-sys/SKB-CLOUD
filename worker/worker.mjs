@@ -8,12 +8,13 @@ const META='id,title,category,project,tags,source,confidence,status,created_at,u
 const f=(type,more={})=>({type,...more});
 const s=(maxLength,minLength=1)=>f('string',{minLength,maxLength});
 const LIMIT=f('integer',{minimum:1,maximum:50});
-const VIEW=f('string',{enum:['full','metadata']});
+const VIEW=f('string',{enum:['full','metadata','preview']});
+const CONTEXT={preview_chars:f('integer',{minimum:1,maximum:2000}),context_budget:f('integer',{minimum:256,maximum:2000000})};
 const COMMON={title:s(180),content:s(20000),category:s(80),project:s(160),tags:f('array',{items:s(50),maxItems:20}),source:s(160),confidence:f('number',{minimum:0,maximum:1})};
 const schema=(properties,required=[])=>({type:'object',properties,required,additionalProperties:false});
 export const TOOLS=[
- {name:'search_knowledge',description:'Search active owner-scoped knowledge. Use exact id/title/marker and project for pinned contracts; metadata omits content; ranked is opt-in and prioritizes title matches.',inputSchema:schema({query:s(500),project:s(160),category:s(80),limit:LIMIT,match:f('string',{enum:['legacy','id','title','marker','ranked']}),view:VIEW},['query'])},
- {name:'recent_knowledge',description:'List recent active knowledge; optional project/category and metadata view.',inputSchema:schema({project:s(160),category:s(80),limit:LIMIT,view:VIEW})},
+ {name:'search_knowledge',description:'Search active owner-scoped knowledge. Use exact id/title/marker and project for pinned contracts; metadata omits content; ranked is opt-in and prioritizes title matches.',inputSchema:schema({query:s(500),project:s(160),category:s(80),limit:LIMIT,match:f('string',{enum:['legacy','id','title','marker','ranked']}),view:VIEW,...CONTEXT},['query'])},
+ {name:'recent_knowledge',description:'List recent active knowledge; optional project/category and metadata view.',inputSchema:schema({project:s(160),category:s(80),limit:LIMIT,view:VIEW,...CONTEXT})},
  {name:'remember_knowledge',description:'Create durable knowledge with a stable idempotency key. Retry the same key only for the same intended payload.',inputSchema:schema({...COMMON,idempotency_key:s(128)},['title','content','idempotency_key'])},
  {name:'update_knowledge',description:'Update a known entry with exact expected_version. On conflict, reread; do not retry blindly.',inputSchema:schema({id:s(128),expected_version:f('integer',{minimum:1,maximum:2147483647}),...COMMON,status:f('string',{enum:['active','archived']})},['id','expected_version'])}
 ].map(t=>{
@@ -66,10 +67,21 @@ async function read(db,owner,a,recent=false){
  if(mode==='id'||mode==='title'){where.push((mode==='id'?'id':'title')+'=? COLLATE BINARY');bind.push(q)}
  else if(mode==='marker'){where.push('(title=? COLLATE BINARY OR instr(title,?)=1)');bind.push(q,q+' — ')}
  else{where.push('('+['title','content','category','project','tags'].map(c=>`instr(lower(coalesce(${c},'')),?)>0`).join(' OR ')+')');bind.push(...Array(5).fill(q.trim().toLowerCase()))}}
+ if(a.preview_chars!==undefined&&view!=='preview')bad('preview_chars requires preview view');
+ const preview=a.preview_chars??500;
  const ranked=mode==='ranked',q=ranked?a.query.trim().toLowerCase():null;
  const order=ranked?`CASE WHEN lower(title)=? THEN 0 WHEN instr(lower(title),?)=1 THEN 1 WHEN instr(lower(title),?)>0 THEN 2 WHEN instr(lower(coalesce(tags,'')),?)>0 THEN 3 WHEN instr(lower(coalesce(project,'')),?)>0 OR instr(lower(coalesce(category,'')),?)>0 THEN 4 ELSE 5 END, `:'';
- const rows=await all(db,`SELECT ${META}${view==='full'?',content':',length(content) AS content_length'} FROM knowledge_entries WHERE ${where.join(' AND ')} ORDER BY ${order}updated_at DESC,id ASC LIMIT ?`,[...bind,...(ranked?Array(6).fill(q):[]),limit+1]);
- return {entries:rows.slice(0,limit),retrieval:{match:mode,view,ambiguous:mode!=='legacy'&&mode!=='ranked'&&rows.length>1,has_more:rows.length>limit}};
+ const rows=await all(db,`SELECT ${META}${view==='full'?',content':view==='preview'?',length(content) AS content_length,substr(content,1,?) AS content_preview':',length(content) AS content_length'} FROM knowledge_entries WHERE ${where.join(' AND ')} ORDER BY ${order}updated_at DESC,id ASC LIMIT ?`,[...(view==='preview'?[preview]:[]),...bind,...(ranked?Array(6).fill(q):[]),limit+1]);
+ const entries=rows.slice(0,limit);
+ if(view==='preview')for(const row of entries)row.preview_truncated=row.content_length>Array.from(row.content_preview).length;
+ const result={entries,retrieval:{match:mode,view,ambiguous:mode!=='legacy'&&mode!=='ranked'&&rows.length>1,has_more:rows.length>limit}};
+ if(a.context_budget!==undefined){
+ const bytes=()=>textEncoder.encode(JSON.stringify(result)).length;
+ Object.assign(result.retrieval,{context_budget:a.context_budget,budget_truncated:false});
+ while(bytes()>a.context_budget&&entries.length){entries.pop();result.retrieval.budget_truncated=true;result.retrieval.has_more=true}
+ if(bytes()>a.context_budget)bad('context budget too small');
+ }
+ return result;
 }
 function stored(a){return Object.fromEntries(Object.keys(COMMON).map(k=>[k,a[k]===undefined?null:k==='tags'?JSON.stringify(a[k]):a[k]]))}
 async function remember(db,owner,a){
