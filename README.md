@@ -115,3 +115,7 @@ See [CONTRIBUTING.md](CONTRIBUTING.md) and [SECURITY.md](SECURITY.md).
 ## Updating an existing instance (development preview)
 
 Open `/update` on your own Worker and the [safe update and rollback guide](docs/update.md). The fresh-install deploy command is not an update command. Preserve the existing Worker, D1 binding, OAuth configuration and write-control state. The checklist is advisory and does not deploy or verify live account state.
+
+## V2.4 portable backup beta
+
+Open `/backup` for paged export, dry run and non-destructive import. See [Backup and recovery](docs/backup.md) for OAuth token requirements, plaintext handling and limitations. Engineering qualification pending.
