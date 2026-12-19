@@ -4,6 +4,10 @@ An open-source, self-hostable shared knowledge and mission evidence backend for 
 
 **Public source release:** [2.4.1-beta.1](https://github.com/kongkitti2542-sys/SKB-CLOUD/releases/tag/v2.4.1-beta.1) · **Runtime protocol/backend version:** 2.0.6 · **License:** GNU AGPL-3.0-only · **Status:** beta
 
+## User guide
+
+[Start here: complete installation and everyday usage guide](docs/USER-GUIDE.md) — Cloudflare, Auth0, ChatGPT, Dots, Codex, tool examples, backup and troubleshooting.
+
 ## Maintenance status
 
 Feature development is frozen; V2.5 is suspended. See [maintenance policy](MAINTENANCE.md) for supported fixes and the completed core MCP qualification. The public beta has been validated on an isolated hosted Worker and D1 with Auth0, all four MCP tools, and write markers from ChatGPT, Dots and Codex. Live backup/restore, independent client read receipts and live resource measurements remain unverified. Stable release is not yet declared.
