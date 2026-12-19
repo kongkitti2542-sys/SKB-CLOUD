@@ -1,5 +1,5 @@
 // Advisory only: no deployment, migration, credential access or network calls.
-export const releaseManifest=Object.freeze({format:1,source_version:'2.4.0-beta.1',runtime_version:'2.0.6',channel:'development',schema_revision:'0001_initial',schema_changes:0,automatic_update:false});
+export const releaseManifest=Object.freeze({format:1,source_version:'2.4.1-beta.1',runtime_version:'2.0.6',channel:'development',schema_revision:'0001_initial',schema_changes:0,automatic_update:false});
 export function updatePreflight(input){
  const checks=['same_worker','same_endpoint','same_database','same_auth_configuration','same_write_control','backup_confirmed','rollback_confirmed','migration_plan_empty','release_verified'];
  const missing=checks.filter(k=>input?.[k]!==true);
