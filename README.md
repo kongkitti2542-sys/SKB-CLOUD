@@ -58,7 +58,7 @@ Prerequisites: Node.js 24+, access to a Cloudflare account, Wrangler CLI and you
 ### 1. Local tests
 
 ```sh
-git clone --branch v2.4.1-beta.1 --single-branch https://github.com/kongkitti2542-sys/SKB-CLOUD.git
+git clone --branch maintenance/v2.4 --single-branch https://github.com/kongkitti2542-sys/SKB-CLOUD.git
 cd SKB-CLOUD
 npm run check
 npm test
@@ -91,10 +91,17 @@ npx wrangler --config wrangler.toml dev
 The SQL file is a schema snapshot, not a migration for an existing database. No write-control row is seeded, so writes are frozen by default. If you explicitly intend to enable writes in your isolated local database:
 
 ```sh
-npx wrangler d1 execute DB --local --command="INSERT INTO write_control(id,enabled) VALUES (1,1)"
+npx wrangler --config wrangler.toml d1 execute DB --local --command="INSERT INTO write_control(id,enabled) VALUES (1,1)"
 ```
 
-To prepare a new hosted instance, provision the D1 schema and OAuth settings separately using your own account and review them before deployment. The deployment template is only for new isolated installations.
+For a new hosted instance only, create a new D1 database in Cloudflare, copy its ID into wrangler.toml, and verify the unique Worker name and DB binding. With AUTH_ENABLED=false, run:
+
+```sh
+npx wrangler --config wrangler.toml d1 execute DB --remote --file=db/schema.sql
+npx wrangler --config wrangler.toml deploy
+```
+
+Open /health and /setup on the new Worker. In your OAuth provider create a dedicated API audience equal to the new HTTPS /mcp URL, define skb:read and skb:write, and authorize a dedicated client. Configure the exact issuer, client ID, owner subject and resource URL; enable authentication only after review. Connect the client and verify read access before enabling writes on the new database using the explicit write-control command above with --remote instead of --local. Test creation, retrieval and backup with synthetic data. Never run these fresh-install commands against an existing instance. Live OAuth compatibility remains unverified.
 
 ### 4. Connect an MCP client
 
@@ -122,4 +129,4 @@ Open `/update` on your own Worker and the [safe update and rollback guide](docs/
 
 ## V2.4 portable backup beta
 
-Open `/backup` for paged export, dry run and non-destructive import. See [Backup and recovery](docs/backup.md) for OAuth token requirements, plaintext handling and limitations. V2.4.1 qualification pending. The clone command requires the release tag to be published first.
+Open `/backup` for paged export, dry run and non-destructive import. See [Backup and recovery](docs/backup.md) for OAuth token requirements, plaintext handling and limitations. V2.4.1 qualification pending. The maintenance branch is available before the release tag is published. Pin a reviewed commit for deployment.
