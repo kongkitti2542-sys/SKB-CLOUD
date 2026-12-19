@@ -96,7 +96,7 @@ async function read(db,owner,a,recent=false){
  const refreshCursor=()=>{
  if(!paginate)return;
  const last=entries.at(-1);
- result.retrieval.next_cursor=result.retrieval.has_more&&last?btoa(String.fromCharCode(...textEncoder.encode(JSON.stringify([1,fingerprint,ranks[entries.length-1],last.updated_at,last.id])))).replace(/\\+/g,'-').replace(/\\//g,'_').replace(/=+$/,''):null;
+ result.retrieval.next_cursor=result.retrieval.has_more&&last?btoa(String.fromCharCode(...textEncoder.encode(JSON.stringify([1,fingerprint,ranks[entries.length-1],last.updated_at,last.id])))).replaceAll('+','-').replaceAll('/','_').replace(/=+$/,''):null;
  result.retrieval.page_blocked=result.retrieval.has_more&&!last;
  };
  refreshCursor();
