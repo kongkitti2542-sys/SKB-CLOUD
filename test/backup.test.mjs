@@ -17,7 +17,7 @@ test('import roundtrip, retry, conflict, read-only and freeze',async()=>{
  await assert.rejects(importBackup(db,{owner:'owner'},b,true));
  assert.equal((await importBackup(db,identity,b,true)).results[0].status,'inserted');
  assert.equal((await importBackup(db,identity,b,true)).results[0].status,'unchanged');
- assert.equal((await importBackup(db,identity,await makeBackup([{...e,title:'changed'}]),true)).results[0].status,'conflict');
+ const conflict=await importBackup(db,identity,await makeBackup([{...e,title:'changed'}]),true);assert.equal(conflict.results[0].status,'conflict');assert.equal(conflict.complete,false);assert.equal(conflict.processed,true);assert.equal(conflict.verified,0);
  f.sqlite.exec('UPDATE write_control SET enabled=0');await assert.rejects(importBackup(db,identity,b,true),/frozen/);
  }finally{f.close()}
 });
@@ -38,7 +38,7 @@ test('recovery benchmark: isolated target, exact portable parity and retry',asyn
  for(const n of [100,1000,10000]){
  const f=backupFixture(n,500),t=backupFixture(0,500);try{
  t.sqlite.exec("UPDATE knowledge_entries SET id='target-existing-'||id");
- const db=adapter(f),target=adapter(t),identity={owner:'restored',write:true};let after='',count=0,bytes=0,exportMs=0,importMs=0;
+ const db=adapter(f),target=adapter(t),identity={owner:'restored',write:true};assert.equal(t.sqlite.prepare('SELECT count(*) AS n FROM knowledge_entries WHERE owner_id=?').get(identity.owner).n,0);let after='',count=0,bytes=0,exportMs=0,importMs=0;
  do{let start=performance.now();const r=await exportPage(db,'owner',after);exportMs+=performance.now()-start;const entries=await verifyBackup(r.backup);
  const portable=r.backup;
  bytes+=Buffer.byteLength(JSON.stringify(portable));start=performance.now();const result=await importBackup(target,identity,portable,true);importMs+=performance.now()-start;
@@ -47,6 +47,7 @@ test('recovery benchmark: isolated target, exact portable parity and retry',asyn
  count+=entries.length;after=r.next;
  }while(after!==null);
  assert.equal(count,f.sqlite.prepare("SELECT count(*) AS n FROM knowledge_entries WHERE owner_id='owner'").get().n);
+ assert.equal(t.sqlite.prepare('SELECT count(*) AS n FROM knowledge_entries WHERE owner_id=?').get(identity.owner).n,count);
  console.log(JSON.stringify({kind:'recovery-benchmark',n,count,bytes,exportMs,importMs}));
  }finally{f.close();t.close()}
  }
