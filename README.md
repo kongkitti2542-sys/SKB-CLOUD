@@ -2,7 +2,7 @@
 
 An open-source, self-hostable shared knowledge and mission evidence backend for AI assistants, built on Cloudflare Workers, D1 and the Model Context Protocol (MCP).
 
-**Source candidate (unreleased):** 2.3.0-beta.1 · **Runtime protocol/backend version:** 2.0.6 · **License:** GNU AGPL-3.0-only · **Status:** beta
+**Source candidate (unreleased):** 2.4.1-beta.1 · **Runtime protocol/backend version:** 2.0.6 · **License:** GNU AGPL-3.0-only · **Status:** beta
 
 ## Features
 
@@ -54,7 +54,7 @@ Prerequisites: Node.js 24+, access to a Cloudflare account, Wrangler CLI and you
 ### 1. Local tests
 
 ```sh
-git clone https://github.com/kongkitti2542-sys/SKB-CLOUD.git
+git clone --branch v2.4.1-beta.1 --single-branch https://github.com/kongkitti2542-sys/SKB-CLOUD.git
 cd SKB-CLOUD
 npm run check
 npm test
@@ -118,4 +118,4 @@ Open `/update` on your own Worker and the [safe update and rollback guide](docs/
 
 ## V2.4 portable backup beta
 
-Open `/backup` for paged export, dry run and non-destructive import. See [Backup and recovery](docs/backup.md) for OAuth token requirements, plaintext handling and limitations. Engineering qualification pending.
+Open `/backup` for paged export, dry run and non-destructive import. See [Backup and recovery](docs/backup.md) for OAuth token requirements, plaintext handling and limitations. V2.4.1 qualification pending. The clone command requires the release tag to be published first.
