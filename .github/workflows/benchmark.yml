@@ -1,0 +1,30 @@
+name: Integrated Benchmark
+on:
+  push:
+    branches: [develop/v2.3]
+    paths:
+      - 'bench/integrated.mjs'
+      - '.github/workflows/benchmark.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  benchmark:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v6.0.3
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Compare frozen sources
+        shell: bash
+        run: |
+          set -euo pipefail
+          git rev-parse HEAD
+          git worktree add --detach "$RUNNER_TEMP/v22" 916449b7e9808840ad025b57c307882bf13a9dda52aded8697a6322fb72be770
+          git worktree add --detach "$RUNNER_TEMP/wp03" b3651c434790b890bb1be24472eb5b8a39b3798554fb87fc511bce460df82105
+          node bench/integrated.mjs "$RUNNER_TEMP/v22/worker/worker.mjs" "$RUNNER_TEMP/wp03/worker/worker.mjs"
